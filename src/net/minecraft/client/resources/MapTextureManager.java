@@ -61,17 +61,17 @@ public class MapTextureManager implements AutoCloseable {
       private MapItemSavedData data;
       private boolean requiresUpload = true;
       private final Identifier location;
-      private final GpuTexture texture;
+      private final TextureResources textureResources;
 
       private MapInstance(final int id, final MapItemSavedData data) {
          this.data = data;
          GpuDevice device = RenderSystem.getDevice();
-         this.texture = device.createTexture(() -> "Map " + id, 5, GpuFormat.RGBA8_UNORM, 128, 128, 1, 1);
+         GpuTexture texture = device.createTexture(() -> "Map " + id, 5, GpuFormat.RGBA8_UNORM, 128, 128, 1, 1);
          GpuSampler sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
-         GpuTextureView textureView = device.createTextureView(this.texture);
+         GpuTextureView textureView = device.createTextureView(texture);
+         this.textureResources = new TextureResources(texture, textureView, sampler);
          this.location = Identifier.withDefaultNamespace("map/" + id);
-         MapTextureManager.this.textureManager
-            .registerProvider(this.location, new ExternalTextureProvider(new TextureResources(this.texture, textureView, sampler)));
+         MapTextureManager.this.textureManager.registerProvider(this.location, new ExternalTextureProvider(this.textureResources));
       }
 
       private void replaceMapData(final MapItemSavedData data) {
@@ -86,7 +86,7 @@ public class MapTextureManager implements AutoCloseable {
 
       public void close() {
          MapTextureManager.this.textureManager.release(this.location);
-         this.texture.close();
+         this.textureResources.close();
       }
 
       private void updateTextureIfNeeded() {
@@ -99,7 +99,7 @@ public class MapTextureManager implements AutoCloseable {
                   }
                }
 
-               pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), this.texture);
+               pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), this.textureResources.texture());
             }
 
             this.requiresUpload = false;

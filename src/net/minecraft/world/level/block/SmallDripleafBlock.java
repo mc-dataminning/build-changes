@@ -104,9 +104,15 @@ public class SmallDripleafBlock extends DoublePlantBlock implements SimpleWaterl
       builder.add(HALF, WATERLOGGED, FACING);
    }
 
+   private boolean hasOtherHalf(final LevelReader level, final BlockPos pos, final BlockState state) {
+      DoubleBlockHalf half = state.getValue(HALF);
+      BlockState otherState = level.getBlockState(pos.relative(half.getDirectionToOther()));
+      return otherState.is(this) && otherState.getValue(HALF) == half.getOtherHalf();
+   }
+
    @Override
    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state, final BonemealSource source) {
-      return true;
+      return this.hasOtherHalf(level, pos, state);
    }
 
    @Override
@@ -116,13 +122,15 @@ public class SmallDripleafBlock extends DoublePlantBlock implements SimpleWaterl
 
    @Override
    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state, final BonemealSource source) {
-      if (state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER) {
-         BlockPos above = pos.above();
-         level.setBlock(above, level.getFluidState(above).createLegacyBlock(), 18);
-         BigDripleafBlock.placeWithRandomHeight(level, random, pos, state.getValue(FACING));
-      } else {
-         BlockPos belowPos = pos.below();
-         this.performBonemeal(level, random, belowPos, level.getBlockState(belowPos), source);
+      if (this.hasOtherHalf(level, pos, state)) {
+         if (state.getValue(HALF) == DoubleBlockHalf.LOWER) {
+            BlockPos above = pos.above();
+            level.setBlock(above, level.getFluidState(above).createLegacyBlock(), 18);
+            BigDripleafBlock.placeWithRandomHeight(level, random, pos, state.getValue(FACING));
+         } else {
+            BlockPos belowPos = pos.below();
+            this.performBonemeal(level, random, belowPos, level.getBlockState(belowPos), source);
+         }
       }
    }
 

@@ -61,8 +61,8 @@ public abstract class ThrowableBallProjectile extends ThrowableItemProjectile {
          int damage = this.getDamage(hitResult);
          Entity entity = hitResult.getEntity();
          DamageSource source = this.damageSources().thrown(this, this.getOwner());
-         entity.hurtServer(serverLevel, source, damage);
-         if (damage > 0 && entity instanceof LivingEntity mob) {
+         boolean wasHurt = entity.hurtServer(serverLevel, source, damage);
+         if (wasHurt && damage > 0 && entity instanceof LivingEntity mob) {
             EnchantmentHelper.doPostAttackEffectsWithItemSource(serverLevel, mob, source, this.getWeaponItem());
          }
       }

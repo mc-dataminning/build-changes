@@ -25,7 +25,7 @@ public record TransformBlockDispenseBehavior(Holder<BlockTransformer> transforme
       Direction direction = source.state().getValue(DispenserBlock.FACING);
       BlockPos pos = source.pos().relative(direction);
       Vec3 positionAtEdgeOfBlock = Vec3.atCenterOf(source.pos()).relative(direction, 0.5000099999997474);
-      BlockHitResult hitResult = new BlockHitResult(positionAtEdgeOfBlock, direction, pos, false);
+      BlockHitResult hitResult = new BlockHitResult(positionAtEdgeOfBlock, direction.getOpposite(), pos, false);
       UseOnContext context = UseOnContext.nonPlayer(source.level(), dispensed, hitResult);
       return this.transformer.value().transformBlock(context) instanceof InteractionResult.Success success
          ? DispenseBehavior.DispenseResult.success(Objects.requireNonNullElse(success.heldItemTransformedTo(), dispensed))

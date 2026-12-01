@@ -45,6 +45,12 @@ public class ConfirmLinkScreen extends ConfirmScreen {
    }
 
    @Override
+   public Component getNarrationMessage() {
+      Component narration = super.getNarrationMessage();
+      return this.showWarning ? CommonComponents.joinForNarration(narration, WARNING_TEXT) : narration;
+   }
+
+   @Override
    protected void addAdditionalText() {
       if (this.showWarning) {
          this.layout.addChild(new StringWidget(WARNING_TEXT, this.font));

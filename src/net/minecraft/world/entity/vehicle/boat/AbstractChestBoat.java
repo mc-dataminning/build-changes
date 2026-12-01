@@ -4,7 +4,6 @@ import java.util.function.Supplier;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -64,15 +63,12 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
    @Override
    public void destroy(final ServerLevel level, final DamageSource source) {
       this.destroy(level, this.getDropItem());
-      this.chestVehicleDestroyed(source, level, this);
+      this.chestVehicleDestroyed(source, level);
    }
 
    @Override
    public void remove(final Entity.RemovalReason reason) {
-      if (!this.level().isClientSide() && reason.shouldDestroy()) {
-         Containers.dropContents(this.level(), this, this);
-      }
-
+      this.chestVehicleRemoved(this, reason);
       super.remove(reason);
    }
 

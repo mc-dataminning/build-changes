@@ -132,11 +132,23 @@ public class MaterialRules {
    }
 
    public static MaterialRule sequence(final List<MaterialRule> rules) {
-      if (rules.isEmpty()) {
-         throw new IllegalArgumentException("Need at least 1 rule for a sequence");
-      } else {
-         return new SequenceRule(rules);
-      }
+      // $VF: Couldn't be decompiled
+      // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+      //
+      // Bytecode:
+      // 00: aload 0
+      // 01: invokeinterface java/util/List.isEmpty ()Z 1
+      // 06: ifeq 13
+      // 09: new java/lang/IllegalArgumentException
+      // 0c: dup
+      // 0d: ldc "Need at least 1 rule for a sequence"
+      // 0f: invokespecial java/lang/IllegalArgumentException.<init> (Ljava/lang/String;)V
+      // 12: athrow
+      // 13: new net/minecraft/world/level/levelgen/material/rule/SequenceRule
+      // 16: dup
+      // 17: aload 0
+      // 18: invokespecial net/minecraft/world/level/levelgen/material/rule/SequenceRule.<init> (Ljava/util/List;)V
+      // 1b: areturn
    }
 
    public static MaterialRule state(final BlockState state) {

@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -72,10 +73,7 @@ public class GameModeSwitcherScreen extends Screen {
    @Override
    public void extractRenderState(final GuiGraphicsExtractor graphics) {
       graphics.centeredText(this.font, this.currentlyHovered.name, this.width / 2, this.height / 2 - 31 - 20, -1);
-      MutableComponent selectKey = Component.translatable(
-         "debug.gamemodes.select_next", this.minecraft.options.keyDebugSwitchGameMode.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.AQUA)
-      );
-      graphics.centeredText(this.font, selectKey, this.width / 2, this.height / 2 + 5, -1);
+      graphics.centeredText(this.font, this.getSelectNextHint(), this.width / 2, this.height / 2 + 5, -1);
       if (!this.setFirstMousePos) {
          this.firstMouseX = graphics.mouseX();
          this.firstMouseY = graphics.mouseY();
@@ -91,6 +89,18 @@ public class GameModeSwitcherScreen extends Screen {
             this.currentlyHovered = slot.icon;
          }
       }
+   }
+
+   private MutableComponent getSelectNextHint() {
+      return Component.translatable(
+         "debug.gamemodes.select_next", this.minecraft.options.keyDebugSwitchGameMode.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.AQUA)
+      );
+   }
+
+   @Override
+   protected void updateNarrationState(final NarrationElementOutput output) {
+      output.add(NarratedElementType.TITLE, this.currentlyHovered.name);
+      output.add(NarratedElementType.USAGE, this.getSelectNextHint());
    }
 
    @Override

@@ -24,7 +24,6 @@ import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.dialog.action.Action;
@@ -180,7 +179,7 @@ public class InputControlHandlers {
                int lineCountToFit = multiline.maxLines().orElse(4);
                return Math.min(9 * lineCountToFit + 8, 512);
             });
-            MultiLineEditBox editBox = MultiLineEditBox.builder().build(font, input.width(), computedHeight, CommonComponents.EMPTY);
+            MultiLineEditBox editBox = MultiLineEditBox.builder().build(font, input.width(), computedHeight, input.label());
             editBox.setCharacterLimit(input.maxLength());
             multiline.maxLines().ifPresent(editBox::setLineLimit);
             editBox.setValue(input.initial());

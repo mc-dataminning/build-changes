@@ -66,6 +66,10 @@ public class Blocks {
 
       return false;
    };
+   private static final BlockBehaviour.StateArgumentPredicate<AABB> NEAR_PLANE_INTERSECTS_BOUNDS = (state, level, blockPos, nearPlaneBox) -> {
+      AABB bounds = state.getShape(level, blockPos).bounds();
+      return bounds.move(blockPos).intersects(nearPlaneBox);
+   };
    public static final Block AIR = register(BlockItemIds.AIR, AirBlock::new, BlockBehaviour.Properties.of().replaceable().noCollision().noLootTable().air());
    public static final Block STONE = register(
       BlockItemIds.STONE,
@@ -1983,7 +1987,7 @@ public class Blocks {
          .strength(0.1F)
          .requiresCorrectToolForDrops()
          .sound(BlockSoundSets.SNOW)
-         .isViewBlocking((state, level, pos, aabb) -> state.getValue(SnowLayerBlock.LAYERS) >= 8)
+         .isViewBlocking(NEAR_PLANE_INTERSECTS_BOUNDS)
          .pushReaction(PushReaction.POPPED)
    );
    public static final Block ICE = register(
@@ -2590,6 +2594,7 @@ public class Blocks {
          .requiresCorrectToolForDrops()
          .lightLevel(state -> 7)
          .strength(5.0F, 1200.0F)
+         .isViewBlocking(NEAR_PLANE_INTERSECTS_BOUNDS)
    );
    public static final Block BREWING_STAND = register(
       BlockItemIds.BREWING_STAND,
@@ -2635,6 +2640,7 @@ public class Blocks {
          .lightLevel(state -> 1)
          .strength(-1.0F, 3600000.0F)
          .noLootTable()
+         .isViewBlocking(NEAR_PLANE_INTERSECTS_BOUNDS)
    );
    public static final Block END_STONE = register(
       BlockItemIds.END_STONE,
@@ -4338,7 +4344,12 @@ public class Blocks {
    public static final Block STONECUTTER = register(
       BlockItemIds.STONECUTTER,
       StonecutterBlock::new,
-      BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(3.5F)
+      BlockBehaviour.Properties.of()
+         .mapColor(MapColor.STONE)
+         .instrument(NoteBlockInstrument.BASEDRUM)
+         .requiresCorrectToolForDrops()
+         .strength(3.5F)
+         .isViewBlocking(NEAR_PLANE_INTERSECTS_BOUNDS)
    );
    public static final Block BELL = register(
       BlockItemIds.BELL,
@@ -5123,7 +5134,7 @@ public class Blocks {
       Blocks::register,
       (var0, p) -> new SlabBlock(p),
       WeatheringCopperSlabBlock::new,
-      state -> BlockBehaviour.Properties.ofFullCopy(CUT_COPPER.weathering().pick(state)).isViewBlocking(NEAR_PLANE_INTERSECTS_OUTLINE)
+      state -> BlockBehaviour.Properties.ofFullCopy(CUT_COPPER.weathering().pick(state)).isViewBlocking(NEAR_PLANE_INTERSECTS_BOUNDS)
    );
    public static final WeatheringCopperCollection<Block> COPPER_DOOR = WeatheringCopperCollection.registerBlocks(
       BlockItemIds.COPPER_DOOR,
@@ -5743,18 +5754,18 @@ public class Blocks {
    }
 
    private static Block registerSlab(final BlockItemId id, final Block base) {
-      return register(id, SlabBlock::new, BlockBehaviour.Properties.ofLegacyCopy(base).isViewBlocking(NEAR_PLANE_INTERSECTS_OUTLINE));
+      return register(id, SlabBlock::new, BlockBehaviour.Properties.ofLegacyCopy(base).isViewBlocking(NEAR_PLANE_INTERSECTS_BOUNDS));
    }
 
    private static Block registerSlab(final BlockItemId id, final Block base, final float destroyTime) {
-      return register(id, SlabBlock::new, BlockBehaviour.Properties.ofLegacyCopy(base).isViewBlocking(NEAR_PLANE_INTERSECTS_OUTLINE).destroyTime(destroyTime));
+      return register(id, SlabBlock::new, BlockBehaviour.Properties.ofLegacyCopy(base).isViewBlocking(NEAR_PLANE_INTERSECTS_BOUNDS).destroyTime(destroyTime));
    }
 
    private static Block registerSlab(final BlockItemId id, final Block base, final float destroyTime, final float explosionResistance) {
       return register(
          id,
          SlabBlock::new,
-         BlockBehaviour.Properties.ofLegacyCopy(base).isViewBlocking(NEAR_PLANE_INTERSECTS_OUTLINE).strength(destroyTime, explosionResistance)
+         BlockBehaviour.Properties.ofLegacyCopy(base).isViewBlocking(NEAR_PLANE_INTERSECTS_BOUNDS).strength(destroyTime, explosionResistance)
       );
    }
 
